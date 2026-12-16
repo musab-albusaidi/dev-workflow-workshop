@@ -1,4 +1,4 @@
-# Developer Workflow Workshop: dev → uat → prod
+# Developer Workflow Workshop: dev → uat → prod.
 
 A ~90-minute live demo for the data engineering team, covering:
 
