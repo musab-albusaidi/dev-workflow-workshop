@@ -116,7 +116,7 @@ This is safe to rerun. It installs Docker, uv and fail2ban, hardens sshd (no pas
 
 - **Environments**: `uat` has no reviewer, so it deploys on every merge. `prod` has a required reviewer. Both are limited to the `main` branch. There's no `dev` environment.
 - **Per-environment config** (written by `provision-vm.sh`). Secrets: `DATABASE_URL`, `SSH_PRIVATE_KEY`. Variables: `SSH_HOST`, `SSH_USER` (`deploy`), `SSH_KNOWN_HOSTS` (the VM's pinned host key). The same workflow code picks up different values depending on which environment it deploys to, and uat's key can't reach prod.
-- **Branch protection on `main`**: a PR is required, and the checks `lint`, `unit` and `integration` must pass. No approvals are required, because with one presenter GitHub won't let you approve your own PR. In a real team you'd require one or more.
+- **Branch protection on `main`**: a PR is required, and the checks `lint`, `unit` and `integration` must pass. One approval from a collaborator with write access is also required, and pushing new commits dismisses it. GitHub won't let you approve your own PR, so the reviewer must use a different account from the author.
 - **Actions → General → Fork pull request workflows**: require approval for all outside collaborators.
 - **No self-hosted runners**: every job runs on GitHub-hosted machines, which matters for a public repo.
 
@@ -149,7 +149,7 @@ git commit -am "Add average order value per customer" && git push -u origin HEAD
 gh pr create --fill
 ```
 
-1. On the PR, CI runs the three checks: lint, unit, integration. While they're red or pending, **Merge** is blocked.
+1. On the PR, CI runs the three checks: lint, unit, integration. **Merge** is blocked until they're all green and a reviewer has approved (**Files changed → Review changes → Approve**).
 2. Merge the PR. **CD** starts: `deploy-uat` ships the commit to the uat VM straight away, and `deploy-prod` shows *Waiting for review*.
 3. Show what's deployed where:
    ```bash
@@ -199,7 +199,7 @@ gh pr create --base main --head demo/broken-silver --title "Speed up silver" --b
 See the published diagram page (link in the workshop invite), or the summary below:
 
 ```
-feature/* ──PR──▶ CI (lint · unit · integration) ──merge──▶ main
+feature/* ──PR──▶ CI (3 checks) + 1 approval ──────merge──▶ main
                                                              │
                   CD (GitHub-hosted, SSH, same commit)       ▼
    dev = your laptop        uat VM ──approve──▶ prod VM ──▶ tag vX.Y.0
