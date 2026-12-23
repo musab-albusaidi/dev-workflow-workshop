@@ -170,13 +170,20 @@ gh pr create --fill
 ### 5. CI catching a data bug (15 min)
 
 ```bash
-gh pr create --base main --head demo/broken-silver --title "Speed up silver" --body "Removes a slow step"
+git switch main && git pull
+git switch -c demo/broken-silver
+sed -i '/drop_duplicates/d' etl/silver.py
+git commit -am "Speed up silver by removing a slow step" && git push -u origin HEAD
+gh pr create --base main --title "Speed up silver" --body "Removes a slow step"
 ```
 
-- The branch removes **one line**: the dedup on `order_id`. The code still runs.
+- The branch removes **one line** from `etl/silver.py`: the dedup on `order_id`. The code still runs.
 - CI goes **red**: the unit tests show silver with 16 rows instead of 13 and total revenue of **7,648.50** instead of **5,197.50**. The business report would have overstated revenue by 47%.
 - Lesson: the tests asserted *exact business numbers*, so CI stopped a wrong number from reaching UAT, not just a crash. Even if the tests were missing, `check_quality()` would fail the run, and so would the deploy smoke test.
-- Close the PR without merging.
+- Close the PR without merging and delete the branch, so the exercise can be run again:
+  ```bash
+  git switch main && gh pr close demo/broken-silver --delete-branch
+  ```
 
 ### 6. Rollback (5 min)
 
